@@ -1,0 +1,83 @@
+export const PRODUCT_CATEGORIES = [
+  { name: "Milks & Dairies", count: 41, icon: "🥛" },
+  { name: "Sweets", count: 33, icon: "🍬" },
+  { name: "Baby Nutrition", count: 15, icon: "🍼" },
+  { name: "Beverages", count: 25, icon: "🥤" },
+  { name: "Ice Cream", count: 12, icon: "🍦" },
+];
+
+export const CATEGORY_SUB_FILTERS = {
+  "Milks & Dairies": ["Raw Milk", "Pasteurized Milk", "Toned Milk", "Double Toned Milk", "Ultra-High Temperature", "Flavored Milk", "Fortified Milk"],
+  "Sweets": ["Ladoo", "Barfi", "Halwa", "Peda", "Gulab Jamun", "Rasgulla", "Kheer"],
+  "Baby Nutrition": ["Infant Formula", "Follow-up Formula", "Growing-up Milk", "Organic Baby Food", "Cereal Mix"],
+  "Beverages": ["Lassi", "Buttermilk", "Flavored Milk", "Milkshake", "Smoothie", "Cold Coffee"],
+  "Ice Cream": ["Vanilla", "Chocolate", "Strawberry", "Butterscotch", "Mango", "Mixed Fruit"],
+};
+
+export const WEIGHT_OPTIONS = [
+  "100gm Pack",
+  "250gm Pack",
+  "500gm Pack",
+  "750gm Pack",
+  "1 Lt Pack",
+];
+
+const SHARED_DETAIL = {
+  reviews: 29,
+  oldPrice: 62,
+  discount: "12% Off",
+  sizes: ["500g", "1Ltr", "2 Ltr", "3 Ltr", "5 Ltr"],
+  defaultSize: "1Ltr",
+  type: "Organic",
+  sku: "FWM15VKT",
+  mfg: "Jun 4, 2022",
+  stock: "10 Items in Stock",
+  life: "70 days",
+  tags: ["Organic", "Full Fat"],
+  thumbnails: ["/images/products/p1.png", "/images/products/p2.png", "/images/products/p7.png", "/images/products/p9.png"],
+  description: `Buffalo milk is known for its high-fat content, creamy texture, and rich nutritional value. It is one of the most nutrient-dense types of milk consumed across India and many parts of the world. Unlike cow's milk, buffalo milk has a thicker consistency, whiter color, and a slightly sweeter taste — making it ideal for producing ghee, butter, paneer, curd, and other dairy products.`,
+  nutritionTitle: "Nutritional Composition",
+  nutritionIntro: "Buffalo milk contains:",
+  nutritionItems: ["Fat: 6–8% (almost double that of cow milk)", "Protein: 3.5–4%", "Calcium: 200–250 mg per 100 ml", "Lactose: 4.5–5%", "Vitamins & Minerals: Vitamin A, B2 (Riboflavin), and Phosphorus"],
+  nutritionOutro: "This rich nutritional profile makes buffalo milk a powerhouse of energy and an excellent source of healthy fats and proteins.",
+  benefits: [
+    { title: "High Energy Source:", text: "The higher fat content provides long-lasting energy, perfect for children, farmers, and those needing extra calories." },
+    { title: "Supports Muscle Growth:", text: "Rich protein levels help build and repair muscles, making it beneficial for bodybuilders and athletes." },
+    { title: "Bone Strength & Health:", text: "Abundant calcium and phosphorus in buffalo milk strengthen bones and teeth." },
+    { title: "Improves Skin & Immunity:", text: "Vitamins like A and E nourish the skin, while essential minerals boost immunity naturally." },
+    { title: "Ideal for Dairy Products:", text: "Due to its high-fat nature, buffalo milk yields thicker curd, creamier paneer, and rich-tasting ghee and butter." },
+  ],
+  usesTitle: "Uses in Dairy Industry",
+  usesIntro: "Buffalo milk is widely used for making:",
+  usesList: ["Ghee – Pure, aromatic, and rich in flavor", "Paneer – Soft yet firm texture perfect for Indian dishes", "Curd & Yogurt – Thick and creamy consistency", "Khoa & Sweets – Used in Indian desserts like gulab jamun, rasgulla, and barfi"],
+  conclusion: "Buffalo fat milk is a perfect blend of taste, nutrition, and tradition. Its creamy richness and dense nutrition make it ideal for households and dairy industries alike. Whether you enjoy it as a glass of pure milk or as part of your favorite dairy delights, buffalo milk provides natural energy and wholesome nourishment with every sip.",
+  additionalInfo: { weight: "1 Ltr", dimensions: "10 × 5 × 20 cm", material: "Food-grade packaging", origin: "India" },
+  vendor: { name: "Ranny Dairy Farm", location: "Ahmedabad, Gujarat", since: "2010", contact: "info@rannydairy.com" },
+};
+
+export const ALL_PRODUCTS = [
+  { id: 1,  slug: "buffalo-milk",         name: "Full Fate Buffalo Milk",  category: "Milks & Dairies", price: 57, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f4e8", img: "/images/products/p1.png",  ...SHARED_DETAIL },
+  { id: 2,  slug: "tea-coffee-milk",      name: "Tea Coffee Special Milk",  category: "Milks & Dairies", price: 5.49, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf0f0", img: "/images/products/p2.png",  ...SHARED_DETAIL },
+  { id: 3,  slug: "strawberry-shortcake", name: "Strawberry Shortcake",     category: "Sweets",          price: 5.29, rating: 4.9, desc: "Strawberry ice cream layered with shortcake.", bg: "#fff5f5", img: "/images/products/p3.png",  ...SHARED_DETAIL },
+  { id: 4,  slug: "organic-cow-ghee",     name: "Organic Cow Ghee",         category: "Milks & Dairies", price: 3.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fffbe8", img: "/images/products/p4.png",  ...SHARED_DETAIL },
+  { id: 5,  slug: "mango-lassi",          name: "Mango Lassi",              category: "Beverages",       price: 5.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff8e8", img: "/images/products/p5.png",  ...SHARED_DETAIL },
+  { id: 6,  slug: "creamy-cheese",        name: "Creamy Cheese",            category: "Milks & Dairies", price: 4.49, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff8f0", img: "/images/products/p6.png",  ...SHARED_DETAIL },
+  { id: 7,  slug: "organic-paneer",       name: "Organic Paneer",           category: "Milks & Dairies", price: 3.99, rating: 4.8, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f8f0", img: "/images/products/p7.png",  ...SHARED_DETAIL },
+  { id: 8,  slug: "butterscotch-icecream",name: "Butterscotch Ice Cream",   category: "Ice Cream",       price: 5.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf5e8", img: "/images/products/p8.png",  ...SHARED_DETAIL },
+  { id: 9,  slug: "sweet-curd",           name: "Sweet Curd",               category: "Milks & Dairies", price: 4.49, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f8ff", img: "/images/products/p9.png",  ...SHARED_DETAIL },
+  { id: 10, slug: "organic-cow-milk",     name: "Organic Cow Milk",         category: "Milks & Dairies", price: 3.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf0f8", img: "/images/products/p10.png", ...SHARED_DETAIL },
+  { id: 11, slug: "plain-lassi",          name: "Plain Lassi",              category: "Beverages",       price: 5.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f4ff", img: "/images/products/p11.png", ...SHARED_DETAIL },
+  { id: 12, slug: "turmeric-ghee",        name: "Turmeric Ghee",            category: "Milks & Dairies", price: 4.49, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fffbe8", img: "/images/products/p12.png", ...SHARED_DETAIL },
+  { id: 13, slug: "fresh-cow-milk",       name: "Fresh Cow Milk",           category: "Milks & Dairies", price: 3.49, rating: 4.8, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f8f0", img: "/images/products/p1.png",  ...SHARED_DETAIL },
+  { id: 14, slug: "vanilla-icecream",     name: "Vanilla Ice Cream",        category: "Ice Cream",       price: 4.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff5f5", img: "/images/products/p8.png",  ...SHARED_DETAIL },
+  { id: 15, slug: "mixed-sweets",         name: "Mixed Sweets",             category: "Sweets",          price: 6.99, rating: 4.7, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf0f0", img: "/images/products/p3.png",  ...SHARED_DETAIL },
+  { id: 16, slug: "baby-formula",         name: "Baby Formula Milk",        category: "Baby Nutrition",  price: 8.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f4ff", img: "/images/products/p2.png",  ...SHARED_DETAIL },
+  { id: 17, slug: "desi-paneer",          name: "Desi Paneer 1kg",          category: "Milks & Dairies", price: 5.49, rating: 4.8, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f8f0", img: "/images/products/p7.png",  ...SHARED_DETAIL },
+  { id: 18, slug: "chocolate-milk",       name: "Chocolate Milk",           category: "Beverages",       price: 4.29, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf5e8", img: "/images/products/p5.png",  ...SHARED_DETAIL },
+  { id: 19, slug: "malai-paneer",         name: "Malai Paneer 400g",        category: "Milks & Dairies", price: 4.99, rating: 4.8, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff8f0", img: "/images/products/p6.png",  ...SHARED_DETAIL },
+  { id: 20, slug: "mava-peda",            name: "Mava Peda",                category: "Sweets",          price: 3.29, rating: 4.7, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff5f5", img: "/images/products/p3.png",  ...SHARED_DETAIL },
+  { id: 21, slug: "strawberry-lassi",     name: "Strawberry Lassi",         category: "Beverages",       price: 4.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fdf0f8", img: "/images/products/p11.png", ...SHARED_DETAIL },
+  { id: 22, slug: "almond-milk",          name: "Almond Milk",              category: "Milks & Dairies", price: 6.49, rating: 4.8, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fffbe8", img: "/images/products/p4.png",  ...SHARED_DETAIL },
+  { id: 23, slug: "kesar-peda",           name: "Kesar Peda",               category: "Sweets",          price: 5.99, rating: 4.9, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#fff8e8", img: "/images/products/p12.png", ...SHARED_DETAIL },
+  { id: 24, slug: "coconut-milk",         name: "Coconut Milk",             category: "Milks & Dairies", price: 4.79, rating: 4.7, desc: "Lorem ipsum dolor sit amet consectetur.", bg: "#f0f8ff", img: "/images/products/p9.png",  ...SHARED_DETAIL },
+];
