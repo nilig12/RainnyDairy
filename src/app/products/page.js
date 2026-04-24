@@ -1,16 +1,12 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import {
-  ALL_PRODUCTS,
-  CATEGORY_SUB_FILTERS,
-  WEIGHT_OPTIONS,
-} from "@/lib/productsData";
-import { useCart } from "@/context/CartContext";
-import { useWishlist } from "@/context/WishlistContext";
-import PageHeader from "@/components/PageHeader";
+import { CATEGORY_SUB_FILTERS, WEIGHT_OPTIONS } from "@/lib/productsData";
+import { useCart } from "@/hooks/useCart";
+import { useWishlist } from "@/hooks/useWishlist";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -93,7 +89,7 @@ function CartButton({ product }) {
 
 function ProductCard({ p }) {
   const { toggleWishlist, isWishlisted } = useWishlist();
-  const wished = isWishlisted(p.id);
+  const wished = isWishlisted(p._id);
   return (
     <Link href={`/products/${p.slug}`}>
       <div className="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow flex flex-col cursor-pointer h-full">
@@ -132,12 +128,23 @@ export default function ProductsPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("default");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeSubCat, setActiveSubCat] = useState("");
   const [priceRange, setPriceRange] = useState(50);
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState("grid");
+  const [sidebarCategories, setSidebarCategories] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((r) => r.json())
+      .then((data) => setSidebarCategories(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const cat = searchParams.get("category");
@@ -146,19 +153,26 @@ export default function ProductsPage() {
     setCurrentPage(1);
   }, [searchParams]);
 
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (activeCategory !== "All") params.set("category", activeCategory);
+    if (search) params.set("search", search);
+    if (sort !== "default") params.set("sort", sort);
+    const res = await fetch(`/api/products?${params}`);
+    const data = await res.json();
+    setProducts(Array.isArray(data) ? data : []);
+    setLoading(false);
+  }, [activeCategory, search, sort]);
+
+  useEffect(() => { fetchProducts(); }, [fetchProducts]);
+
   const isCategoryView = activeCategory !== "All";
   const subFilters = isCategoryView ? (CATEGORY_SUB_FILTERS[activeCategory] || []) : [];
-  const featuredProducts = ALL_PRODUCTS.filter((p) => p.category === activeCategory).slice(0, 4);
+  const featuredProducts = products.slice(0, 4);
 
-  const filtered = useMemo(() => {
-    let result = ALL_PRODUCTS;
-    if (activeCategory !== "All") result = result.filter((p) => p.category === activeCategory);
-    if (search) result = result.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
-    return result;
-  }, [activeCategory, search]);
-
-  const totalPages = Math.ceil(filtered.length / PRODUCTS_PER_PAGE);
-  const paginated = filtered.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE);
+  const totalPages = Math.ceil(products.length / PRODUCTS_PER_PAGE);
+  const paginated = products.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE);
   const goTo = (p) => { setCurrentPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const navCat = (cat) => {
@@ -213,11 +227,11 @@ export default function ProductsPage() {
           </div>
           {/* Results count */}
           <p className="text-sm text-gray-500">
-            Showing {filtered.length === 0 ? 0 : (currentPage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(currentPage * PRODUCTS_PER_PAGE, filtered.length)} of {filtered.length} results
+            Showing {products.length === 0 ? 0 : (currentPage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(currentPage * PRODUCTS_PER_PAGE, products.length)} of {products.length} results
           </p>
           {/* Sort */}
           <div className="ml-auto">
-            <Select defaultValue="default">
+            <Select value={sort} onValueChange={(v) => { setSort(v); setCurrentPage(1); }}>
               <SelectTrigger className="w-44 h-10">
                 <SelectValue placeholder="Default Sorting" />
               </SelectTrigger>
@@ -304,8 +318,8 @@ export default function ProductsPage() {
                   <h3 className="text-xl font-bold text-[#1a2e44] mb-1">Categories</h3>
                   <div className="w-12 h-0.5 bg-green-400 mb-4"/>
                   <ul className="flex flex-col gap-2.5">
-                    {CATEGORY_ITEMS.map((cat) => (
-                      <li key={cat.name}
+                    {sidebarCategories.map((cat) => (
+                      <li key={cat._id}
                         onClick={() => navCat(cat.name)}
                         className={`flex items-center justify-between border rounded-xl px-2.5 py-2 cursor-pointer transition-all ${
                           activeCategory === cat.name ? "border-yellow-400 bg-yellow-50" : "border-gray-100 hover:border-yellow-300 hover:bg-gray-50"
@@ -314,7 +328,6 @@ export default function ProductsPage() {
                           <div className="w-9 h-9 flex items-center justify-center shrink-0">{CAT_SVGS[cat.name]}</div>
                           <span className={`text-xs font-medium ${activeCategory === cat.name ? "text-yellow-600" : "text-gray-700"}`}>{cat.name}</span>
                         </div>
-                        <span className="w-6 h-6 rounded-full bg-[#2D1B14] text-white text-xs font-bold flex items-center justify-center shrink-0">{cat.count}</span>
                       </li>
                     ))}
                   </ul>
@@ -352,7 +365,11 @@ export default function ProductsPage() {
 
           {/* ── Product Grid ── */}
           <div className="flex-1 min-w-0">
-            {paginated.length === 0 ? (
+            {loading ? (
+              <div className="flex items-center justify-center h-64">
+                <div className="w-10 h-10 border-4 border-[#2D1B14] border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : paginated.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-64 text-gray-400">
                 <p className="text-lg font-medium">No products found</p>
                 <Button variant="link" onClick={() => navCat("All")} className="mt-4 text-[#2D1B14]">
@@ -361,12 +378,12 @@ export default function ProductsPage() {
               </div>
             ) : viewMode === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {paginated.map((p) => <ProductCard key={p.id} p={p}/>)}
+                {paginated.map((p) => <ProductCard key={p._id} p={p}/>)}
               </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {paginated.map((p) => (
-                  <Link key={p.id} href={`/products/${p.slug}`}>
+                  <Link key={p._id} href={`/products/${p.slug}`}>
                     <div className="flex gap-5 bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
                       <div className="w-36 h-32 flex items-center justify-center shrink-0 px-4" style={{ backgroundColor: p.bg }}>
                         <img src={p.img} alt={p.name} className="h-24 w-auto object-contain" onError={(e) => { e.target.src = "/images/D1.png"; }}/>

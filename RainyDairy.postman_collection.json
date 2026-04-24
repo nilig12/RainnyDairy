@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "RainyDairy API",
+    "_postman_id": "rainydairy-collection-v1",
+    "description": "Full API collection for RainyDairy Next.js backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "cookie",  "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "1. Register Admin User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@rainydairy.com\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Login (Get Session Cookie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const cookies = pm.response.headers.get('Set-Cookie');",
+                  "if (cookies) {",
+                  "  const match = cookies.match(/next-auth\\.session-token=([^;]+)/);",
+                  "  if (match) pm.collectionVariables.set('cookie', 'next-auth.session-token=' + match[1]);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/callback/credentials",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","callback","credentials"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@rainydairy.com\",\n  \"password\": \"admin123\",\n  \"csrfToken\": \"REPLACE_WITH_CSRF_TOKEN\",\n  \"callbackUrl\": \"http://localhost:3000\",\n  \"json\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "2b. Get CSRF Token (run before Login)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","csrf"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products"]
+            }
+          }
+        },
+        {
+          "name": "Get Products - Filter by Category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products?category=ice-cream",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products"],
+              "query": [
+                { "key": "category", "value": "ice-cream" },
+                { "key": "search",   "value": "", "disabled": true },
+                { "key": "sort",     "value": "price-asc", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Product by Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products/full-cream-milk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products","full-cream-milk"]
+            }
+          }
+        },
+        {
+          "name": "Create Product (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Cookie", "value": "{{cookie}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Full Cream Milk\",\n  \"slug\": \"full-cream-milk\",\n  \"category\": \"milks-dairies\",\n  \"price\": 60,\n  \"oldPrice\": 75,\n  \"discount\": \"20% OFF\",\n  \"rating\": 4.5,\n  \"desc\": \"Fresh full cream milk from local farms\",\n  \"img\": \"/images/products/p1.png\",\n  \"bg\": \"#f0f8ff\",\n  \"thumbnails\": [\"/images/products/p1.png\", \"/images/products/p2.png\"],\n  \"sizes\": [\"500ml\", \"1L\", \"2L\"],\n  \"defaultSize\": \"1L\",\n  \"type\": \"Dairy\",\n  \"sku\": \"MLK-001\",\n  \"mfg\": \"2025-01-01\",\n  \"stock\": \"In Stock\",\n  \"life\": \"3 days\",\n  \"tags\": [\"milk\", \"dairy\", \"fresh\"],\n  \"description\": \"Our full cream milk is sourced from healthy, grass-fed cows.\",\n  \"nutritionTitle\": \"Nutrition Facts\",\n  \"nutritionIntro\": \"Per 100ml serving:\",\n  \"nutritionItems\": [\"Calories: 61 kcal\", \"Protein: 3.2g\", \"Fat: 3.5g\", \"Carbs: 4.8g\"],\n  \"nutritionOutro\": \"Rich in calcium and vitamin D.\",\n  \"benefits\": [\n    { \"title\": \"Bone Health\", \"text\": \"High calcium content strengthens bones\" },\n    { \"title\": \"Protein Rich\", \"text\": \"Supports muscle growth and repair\" }\n  ],\n  \"usesTitle\": \"How to Use\",\n  \"usesIntro\": \"Best consumed:\",\n  \"usesList\": [\"Drink chilled directly\", \"Use in tea or coffee\", \"Make smoothies\"],\n  \"conclusion\": \"A daily essential for every household.\",\n  \"additionalInfo\": {\n    \"weight\": \"1kg\",\n    \"dimensions\": \"N/A\",\n    \"material\": \"N/A\",\n    \"origin\": \"India\"\n  },\n  \"vendor\": {\n    \"name\": \"Green Valley Farms\",\n    \"location\": \"Punjab, India\",\n    \"since\": \"2010\",\n    \"contact\": \"vendor@greenvalley.com\"\n  },\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Product (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Cookie", "value": "{{cookie}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/full-cream-milk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products","full-cream-milk"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 55,\n  \"stock\": \"Out of Stock\",\n  \"discount\": \"25% OFF\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/full-cream-milk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products","full-cream-milk"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","categories"]
+            }
+          }
+        },
+        {
+          "name": "Get Single Category by Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/ice-cream",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","categories","ice-cream"]
+            }
+          }
+        },
+        {
+          "name": "Create Category (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Cookie", "value": "{{cookie}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","categories"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cheese\",\n  \"icon\": \"🧀\",\n  \"subCategories\": [\"Cheddar\", \"Mozzarella\", \"Paneer\", \"Gouda\"]\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

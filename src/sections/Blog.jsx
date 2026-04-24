@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { User, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { ALL_BLOG_POSTS } from "@/lib/blogData";
-import PageHeader from "@/components/PageHeader";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 
 const POSTS_PER_PAGE = 6;

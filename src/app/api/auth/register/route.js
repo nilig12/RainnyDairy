@@ -1,29 +1,12 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { connectDB } from "@/lib/mongodb";
-import User from "@/lib/models/User";
+import { registerUser } from "@/services/authService";
 
 export async function POST(req) {
   try {
-    const { name, email, password } = await req.json();
-
-    if (!name || !email || !password)
-      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
-
-    if (password.length < 6)
-      return NextResponse.json({ error: "Password must be at least 6 characters" }, { status: 400 });
-
-    await connectDB();
-
-    const existing = await User.findOne({ email });
-    if (existing)
-      return NextResponse.json({ error: "Email already registered" }, { status: 409 });
-
-    const hashed = await bcrypt.hash(password, 12);
-    await User.create({ name, email, password: hashed });
-
+    const body = await req.json();
+    await registerUser(body);
     return NextResponse.json({ message: "Account created successfully" }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return NextResponse.json({ error: err.message || "Server error" }, { status: err.status || 500 });
   }
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useWishlist } from "@/context/WishlistContext";
-import { useCart } from "@/context/CartContext";
-import PageHeader from "@/components/PageHeader";
+import { useWishlist } from "@/hooks/useWishlist";
+import { useCart } from "@/hooks/useCart";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 
 export default function WishlistPage() {

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useCart } from "@/context/CartContext";
-import PageHeader from "@/components/PageHeader";
+import { useCart } from "@/hooks/useCart";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -12,7 +12,8 @@ const SHIPPING = 20;
 export default function CartPage() {
   const { items, removeFromCart, updateQty, subTotal, totalItems } = useCart();
   const [coupon, setCoupon] = useState("");
-  const grandTotal = subTotal + SHIPPING;
+  const shipping = items.length > 0 ? SHIPPING : 0;
+  const grandTotal = subTotal + shipping;
 
   return (
     <main className="w-full min-h-screen bg-gray-50 pb-20">
@@ -153,7 +154,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Shipping</span>
-                  <span className="font-bold text-gray-800">${SHIPPING.toFixed(2)}</span>
+                  <span className="font-bold text-gray-800">${shipping.toFixed(2)}</span>
                 </div>
               </div>
 

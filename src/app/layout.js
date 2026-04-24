@@ -1,6 +1,6 @@
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import AppShell from "@/components/AppShell";
+import AppShell from "@/components/layout/AppShell";
 import AuthProvider from "@/components/AuthProvider";
 
 export const metadata = {

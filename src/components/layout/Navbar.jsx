@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { TOP_NAV_LINKS, CATEGORIES, NAV_CATEGORIES } from "@/lib/constants";
-import { useCart } from "@/context/CartContext";
-import { useWishlist } from "@/context/WishlistContext";
+import { TOP_NAV_LINKS } from "@/lib/constants";
+import { useCart } from "@/hooks/useCart";
+import { useWishlist } from "@/hooks/useWishlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -15,38 +15,24 @@ import {
   NavigationMenuTrigger, NavigationMenuLink, navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 
-const MEGA_MENU = [
-  {
-    title: "Dairy Products",
-    href: "/products?category=Milks%20%26%20Dairies",
-    items: ["Ice Cream", "Milk", "Ghee", "Curd", "Paneer", "Cheese"],
-  },
-  {
-    title: "Sweets",
-    href: "/products?category=Sweets",
-    items: ["Gulab Jamun", "Jalebi", "Ladoo", "Barfi", "Halwa", "Peda"],
-  },
-  {
-    title: "Baby Nutrition",
-    href: "/products?category=Baby%20Nutrition",
-    items: ["NutriBaby", "VitaBabe", "BabyFuel", "HealthySprout", "LittleVitals", "BloomBite"],
-  },
-  {
-    title: "Ice Cream",
-    href: "/products?category=Ice%20Cream",
-    items: ["Chocolate ice cream", "Vanilla ice cream", "Mango ice cream", "Strawberry ice cream", "Kaju Anjeer", "Mava badam"],
-  },
-];
-
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [category, setCategory] = useState("All Categories");
+  const [searchQuery, setSearchQuery] = useState("");
   const [dropOpen, setDropOpen] = useState(false);
+  const [navCategories, setNavCategories] = useState([]);
   const { data: session } = useSession();
   const { totalItems } = useCart();
   const { totalWishlist } = useWishlist();
   const user = session?.user;
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((r) => r.json())
+      .then((data) => setNavCategories(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
 
   return (
     <header className="w-full fixed top-0 z-50 bg-white shadow-sm">
@@ -72,6 +58,16 @@ export default function Navbar() {
             <Input
               type="text"
               placeholder="Search For items..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  const params = new URLSearchParams();
+                  if (searchQuery) params.set("search", searchQuery);
+                  if (category !== "All Categories") params.set("category", category);
+                  window.location.href = `/products?${params}`;
+                }
+              }}
               className="flex-1 px-4 py-3 text-sm outline-none text-gray-700 placeholder-gray-400 bg-white border-none rounded-none h-auto focus-visible:ring-0"
             />
             <div className="border-l border-gray-200 flex items-center bg-gray-50">
@@ -81,12 +77,20 @@ export default function Navbar() {
                 className="px-3 py-3 text-sm text-gray-600 bg-transparent outline-none cursor-pointer pr-6"
               >
                 <option>All Categories</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat}>{cat}</option>
+                {navCategories.map((cat) => (
+                  <option key={cat._id} value={cat.name}>{cat.name}</option>
                 ))}
               </select>
             </div>
-            <Button className="bg-gray-900 px-5 text-white hover:bg-gray-700 rounded-none h-auto">
+            <Button
+              onClick={() => {
+                const params = new URLSearchParams();
+                if (searchQuery) params.set("search", searchQuery);
+                if (category !== "All Categories") params.set("category", category);
+                window.location.href = `/products?${params}`;
+              }}
+              className="bg-gray-900 px-5 text-white hover:bg-gray-700 rounded-none h-auto"
+            >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
               </svg>
@@ -131,7 +135,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile search bar — shown below logo row */}
+        {/* Mobile search bar */}
         <div className="md:hidden px-4 pb-3">
           <div className="flex border-2 border-teal-400 rounded-lg overflow-hidden">
             <Input
@@ -151,7 +155,6 @@ export default function Navbar() {
       {/* ── Row 2: Nav links + Actions ── */}
       <div className="w-full px-4 flex items-center h-12 gap-6">
 
-        {/* Desktop nav using shadcn NavigationMenu */}
         <nav className="hidden md:flex items-center gap-1">
           <NavigationMenu>
             <NavigationMenuList>
@@ -232,13 +235,10 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* ── Mega Menu Panel — full width, anchored below nav row ── */}
+      {/* ── Mega Menu Panel ── */}
       {megaOpen && (
         <>
-          {/* Backdrop */}
           <div className="fixed inset-0 z-40" onClick={() => setMegaOpen(false)} />
-
-          {/* Panel */}
           <div className="absolute left-0 right-0 top-[128px] z-50 px-6">
             <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl border border-gray-100 p-8 relative">
               <button
@@ -250,33 +250,39 @@ export default function Navbar() {
                 </svg>
               </button>
 
-              <div className="grid grid-cols-4 gap-8">
-                {MEGA_MENU.map((col) => (
-                  <div key={col.title}>
-                    <Link
-                      href={col.href}
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-base font-bold text-gray-900 mb-3 hover:text-teal-600 transition-colors"
-                    >
-                      {col.title}
-                    </Link>
-                    <div className="w-full h-px bg-gray-200 mb-4" />
-                    <ul className="flex flex-col gap-3">
-                      {col.items.map((item) => (
-                        <li key={item}>
-                          <Link
-                            href={col.href}
-                            onClick={() => setMegaOpen(false)}
-                            className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
-                          >
-                            {item}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              {navCategories.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center py-4">No categories found.</p>
+              ) : (
+                <div className="grid grid-cols-4 gap-8">
+                  {navCategories.map((col) => (
+                    <div key={col._id}>
+                      <Link
+                        href={`/products?category=${encodeURIComponent(col.name)}`}
+                        onClick={() => setMegaOpen(false)}
+                        className="block text-base font-bold text-gray-900 mb-3 hover:text-teal-600 transition-colors"
+                      >
+                        {col.name}
+                      </Link>
+                      <div className="w-full h-px bg-gray-200 mb-4" />
+                      {col.subCategories?.length > 0 && (
+                        <ul className="flex flex-col gap-3">
+                          {col.subCategories.map((item) => (
+                            <li key={item}>
+                              <Link
+                                href={`/products?category=${encodeURIComponent(col.name)}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                              >
+                                {item}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </>
@@ -294,16 +300,16 @@ export default function Navbar() {
               >
                 {link.label}
               </Link>
-              {link.hasDropdown && (
+              {link.hasDropdown && navCategories.length > 0 && (
                 <div className="ml-4 flex flex-col gap-0.5 mt-1">
-                  {NAV_CATEGORIES.map((cat) => (
+                  {navCategories.map((cat) => (
                     <Link
-                      key={cat.value}
-                      href={`/products?category=${encodeURIComponent(cat.value)}`}
+                      key={cat._id}
+                      href={`/products?category=${encodeURIComponent(cat.name)}`}
                       className="block px-3 py-2 text-xs text-gray-500 hover:text-teal-600 hover:bg-teal-50 rounded-md transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
-                      {cat.label}
+                      {cat.name}
                     </Link>
                   ))}
                 </div>

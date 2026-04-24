@@ -1,7 +1,7 @@
 import Image from "next/image";
 import about1 from "@/assets/images/about1.jpg";
 import about2 from "@/assets/images/about2.jpg";
-import PageHeader from "@/components/PageHeader";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import FeatureSection from "./FeatureSection";
 import WhyChooseUs from "./WhyChooseUs";

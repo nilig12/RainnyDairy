@@ -1,13 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect } from "react";
 
-const CartContext = createContext(null);
+export const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
 
-  // Load from localStorage on mount
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ranny_cart");
@@ -15,7 +14,6 @@ export function CartProvider({ children }) {
     } catch {}
   }, []);
 
-  // Persist to localStorage on change
   useEffect(() => {
     localStorage.setItem("ranny_cart", JSON.stringify(items));
   }, [items]);
@@ -23,17 +21,12 @@ export function CartProvider({ children }) {
   const addToCart = (product) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === product.id ? { ...i, qty: i.qty + 1 } : i
-        );
-      }
+      if (existing) return prev.map((i) => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
       return [...prev, { ...product, qty: 1 }];
     });
   };
 
-  const removeFromCart = (id) =>
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeFromCart = (id) => setItems((prev) => prev.filter((i) => i.id !== id));
 
   const updateQty = (id, qty) => {
     if (qty < 1) return;
@@ -50,10 +43,4 @@ export function CartProvider({ children }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used inside CartProvider");
-  return ctx;
 }

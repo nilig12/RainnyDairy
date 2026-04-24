@@ -1,15 +1,16 @@
 import Image from "next/image";
+import Link from "next/link";
 import HeroBg from "@/assets/images/Herobg.jpg";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 
 const CATEGORIES = [
-  { label: "Dairy Product", img: "/images/D1.png" },
-  { label: "Sweets",        img: "/images/D2.png" },
-  { label: "Ice Cream",     img: "/images/D3.png" },
-  { label: "Beverages",     img: "/images/D4.png" },
-  { label: "Baby Nutrition",img: "/images/D5.png" },
-  { label: "Organic",       img: "/images/D6.png" },
+  { label: "Dairy Product", img: "/images/D1.png", value: "Milks & Dairies" },
+  { label: "Sweets",        img: "/images/D2.png", value: "Sweets" },
+  { label: "Ice Cream",     img: "/images/D3.png", value: "Ice Cream" },
+  { label: "Beverages",     img: "/images/D4.png", value: "Beverages" },
+  { label: "Baby Nutrition",img: "/images/D5.png", value: "Baby Nutrition" },
+  
 ];
 
 export default function Hero() {
@@ -19,11 +20,10 @@ export default function Hero() {
       <section className="w-full bg-gray-50 border-b border-gray-200">
         <div className="flex items-stretch overflow-x-auto scrollbar-none w-full">
           {CATEGORIES.map((cat, index) => (
-            <div
+            <Link
               key={cat.label}
-              className={`flex flex-col items-center justify-center gap-1.5 py-4 px-3 md:py-5 cursor-pointer transition-all duration-200 hover:bg-yellow-50 border-r border-gray-200 last:border-r-0 flex-shrink-0 w-[calc(100%/3)] sm:w-auto md:flex-1 ${
-                index === CATEGORIES.length - 1 ? "bg-yellow-50" : "bg-white"
-              }`}
+              href={`/products?category=${encodeURIComponent(cat.value)}`}
+              className={`flex flex-col items-center justify-center gap-1.5 py-4 px-3 md:py-5 cursor-pointer transition-all duration-200 hover:bg-yellow-50 border-r border-gray-200 last:border-r-0 flex-shrink-0 w-[calc(100%/3)] sm:w-auto md:flex-1 bg-white`}
             >
               <div className="relative">
                 <Image
@@ -38,7 +38,7 @@ export default function Hero() {
               <span className="text-xs md:text-sm text-gray-800 font-semibold text-center leading-tight">
                 {cat.label}
               </span>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

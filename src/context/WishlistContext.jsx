@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect } from "react";
 
-const WishlistContext = createContext(null);
+export const WishlistContext = createContext(null);
 
 export function WishlistProvider({ children }) {
   const [items, setItems] = useState([]);
@@ -26,8 +26,7 @@ export function WishlistProvider({ children }) {
     );
   };
 
-  const removeFromWishlist = (id) =>
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeFromWishlist = (id) => setItems((prev) => prev.filter((i) => i.id !== id));
 
   const isWishlisted = (id) => items.some((i) => i.id === id);
 
@@ -36,10 +35,4 @@ export function WishlistProvider({ children }) {
       {children}
     </WishlistContext.Provider>
   );
-}
-
-export function useWishlist() {
-  const ctx = useContext(WishlistContext);
-  if (!ctx) throw new Error("useWishlist must be used inside WishlistProvider");
-  return ctx;
 }

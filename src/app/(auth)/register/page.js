@@ -8,7 +8,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FaGoogle, FaGithub } from "react-icons/fa";
+import { FaGoogle } from "react-icons/fa";
 import HeroBg from "@/assets/images/Herobg.jpg";
 
 const PERKS = [
@@ -92,16 +92,11 @@ export default function RegisterPage() {
           </div>
 
           {/* Social Buttons */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="mb-6">
             <Button type="button" variant="outline"
-              className="h-11 flex items-center gap-2 font-semibold border-gray-200 hover:border-red-300 hover:bg-red-50"
+              className="w-full h-11 flex items-center justify-center gap-2 font-semibold border-gray-200 hover:border-red-300 hover:bg-red-50"
               onClick={() => signIn("google", { callbackUrl: "/" })}>
-              <FaGoogle className="text-red-500 text-base" /> Google
-            </Button>
-            <Button type="button" variant="outline"
-              className="h-11 flex items-center gap-2 font-semibold border-gray-200 hover:border-gray-400 hover:bg-gray-100"
-              onClick={() => signIn("github", { callbackUrl: "/" })}>
-              <FaGithub className="text-gray-900 text-base" /> GitHub
+              <FaGoogle className="text-red-500 text-base" /> Continue with Google
             </Button>
           </div>
 
